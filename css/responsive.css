@@ -1,0 +1,47 @@
+/* =================================
+   PRECISION - Responsive styles
+================================= */
+
+@media (max-width: 600px) {
+
+    .app-header {
+        padding: 20px 16px;
+    }
+
+    .app-brand h1 {
+        font-size: 1.5rem;
+    }
+
+    .app-main {
+        padding: 22px 14px;
+    }
+
+    .welcome-section h2 {
+        font-size: 1.3rem;
+    }
+
+    .report-section {
+        padding: 17px;
+        margin-bottom: 18px;
+    }
+
+    .report-section-header h2 {
+        font-size: 1.05rem;
+    }
+
+    .report-section-footer {
+        flex-direction: column;
+    }
+
+    .report-section-footer .button {
+        width: 100%;
+    }
+}
+
+@media (min-width: 768px) {
+
+    .app-main {
+        padding-top: 36px;
+        padding-bottom: 36px;
+    }
+}

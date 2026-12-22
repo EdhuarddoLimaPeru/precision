@@ -1,0 +1,40 @@
+/* =================================
+   PRECISION - Report sections
+================================= */
+
+.report-section {
+    width: 100%;
+    margin-bottom: 24px;
+    padding: 22px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+}
+
+.report-section-header {
+    margin-bottom: 20px;
+}
+
+.report-section-header h2 {
+    margin-bottom: 6px;
+    color: var(--color-primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.report-section-header p {
+    margin-bottom: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.report-section-content {
+    width: 100%;
+}
+
+.report-section-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
