@@ -479,6 +479,162 @@ function crearSeccionBancosBaterias() {
     return seccion;
 }
 
+function crearSeccionTransformador() {
+    const seccion = document.createElement("section");
+    seccion.className = "report-section";
+    seccion.id = "inspeccion-transformador";
+
+    const encabezado = document.createElement("div");
+    encabezado.className = "report-section-header";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = "Inspección del transformador";
+
+    const descripcion = document.createElement("p");
+    descripcion.textContent =
+        "Registre las condiciones del transformador.";
+
+    encabezado.append(titulo, descripcion);
+
+    const contenido = document.createElement("div");
+    contenido.className = "report-section-content";
+
+    const selector = crearSelector(
+        "transformador-existe",
+        "¿El equipo tiene transformador?",
+        ["Sí", "No"]
+    );
+
+    contenido.appendChild(selector.grupo);
+
+    const campos = document.createElement("div");
+
+    function agregarCampo(id, etiqueta, propiedad) {
+        const campo = crearCampo(id, etiqueta);
+
+        campo.input.addEventListener("input", () => {
+            reporte.transformador[propiedad] = campo.input.value;
+        });
+
+        campos.appendChild(campo.grupo);
+    }
+
+    agregarCampo("transformador-operativo", "Estado operativo", "operativo");
+    agregarCampo("transformador-fisico", "Estado físico", "estadoFisico");
+    agregarCampo("transformador-marca", "Marca", "marca");
+    agregarCampo("transformador-modelo", "Modelo", "modelo");
+    agregarCampo("transformador-serie", "Número de serie", "serie");
+    agregarCampo("transformador-potencia", "Potencia", "potencia");
+    agregarCampo("transformador-temperatura", "Temperatura (°C)", "temperatura");
+
+    contenido.appendChild(campos);
+
+    selector.selector.addEventListener("change", () => {
+    const existe = selector.selector.value === "Sí";
+
+    reporte.transformador.existe = existe;
+    campos.hidden = !existe;
+    });
+
+    campos.hidden = true;
+
+    seccion.append(encabezado, contenido);
+
+    return seccion;
+}
+
+function crearSeccionConclusiones() {
+    const seccion = document.createElement("section");
+    seccion.className = "report-section";
+    seccion.id = "conclusiones";
+
+    const encabezado = document.createElement("div");
+    encabezado.className = "report-section-header";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = "Conclusiones y observaciones";
+
+    const descripcion = document.createElement("p");
+    descripcion.textContent =
+        "Registre las conclusiones y observaciones del mantenimiento.";
+
+    encabezado.append(titulo, descripcion);
+
+    const contenido = document.createElement("div");
+    contenido.className = "report-section-content";
+
+    const grupo = document.createElement("div");
+    grupo.className = "form-group";
+
+    const etiqueta = document.createElement("label");
+    etiqueta.htmlFor = "conclusiones-texto";
+    etiqueta.textContent = "Conclusiones y observaciones";
+
+    const textarea = document.createElement("textarea");
+    textarea.id = "conclusiones-texto";
+    textarea.name = "conclusiones";
+    textarea.className = "form-control";
+    textarea.rows = 6;
+    textarea.maxLength = 5000;
+    textarea.placeholder =
+        "Escriba aquí las conclusiones y observaciones del mantenimiento...";
+
+    vincularCampo(textarea, reporte, "conclusiones");
+
+    grupo.append(etiqueta, textarea);
+    contenido.appendChild(grupo);
+
+    seccion.append(encabezado, contenido);
+
+    return seccion;
+}
+
+function crearSeccionRecomendaciones() {
+    const seccion = document.createElement("section");
+    seccion.className = "report-section";
+    seccion.id = "recomendaciones";
+
+    const encabezado = document.createElement("div");
+    encabezado.className = "report-section-header";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = "Recomendaciones";
+
+    const descripcion = document.createElement("p");
+    descripcion.textContent =
+        "Registre las recomendaciones para el cliente.";
+
+    encabezado.append(titulo, descripcion);
+
+    const contenido = document.createElement("div");
+    contenido.className = "report-section-content";
+
+    const grupo = document.createElement("div");
+    grupo.className = "form-group";
+
+    const etiqueta = document.createElement("label");
+    etiqueta.htmlFor = "recomendaciones-texto";
+    etiqueta.textContent = "Recomendaciones";
+
+    const textarea = document.createElement("textarea");
+    textarea.id = "recomendaciones-texto";
+    textarea.name = "recomendaciones";
+    textarea.className = "form-control";
+    textarea.rows = 6;
+    textarea.maxLength = 5000;
+    textarea.placeholder =
+        "Escriba aquí las recomendaciones para el cliente...";
+
+    vincularCampo(textarea, reporte, "recomendaciones");
+
+    grupo.append(etiqueta, textarea);
+    contenido.appendChild(grupo);
+
+    seccion.append(encabezado, contenido);
+
+    return seccion;
+}
+
 // Inicializar aplicación
 function inicializarAplicacion() {
     console.log("PRECISION: Iniciando aplicación...");
@@ -507,6 +663,9 @@ formulario.appendChild(crearSeccionMedicionesIniciales());
 formulario.appendChild(crearSeccionMedicionesFinales());
 formulario.appendChild(crearSeccionBancosBaterias());
 formulario.appendChild(crearSeccionMedicionesBaterias());
+formulario.appendChild(crearSeccionTransformador());
+formulario.appendChild(crearSeccionConclusiones());
+formulario.appendChild(crearSeccionRecomendaciones());
 
 function crearSeccionMedicionesBaterias() {
     const seccion = document.createElement("section");
