@@ -38,3 +38,40 @@
     gap: 12px;
     margin-top: 20px;
 }
+
+/* Estado de las secciones */
+.section-status {
+    display: inline-block;
+    margin-left: auto;
+    font-size: 1rem;
+    font-weight: bold;
+}
+
+.section-status.pendiente {
+    color: #d99a00;
+}
+
+.section-status.completa {
+    color: #198754;
+}
+
+.report-section-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.report-section-header h2 {
+    flex: 1;
+    margin: 0;
+}
+
+.report-section-header .section-status {
+    order: 2;
+}
+
+.report-section-header p {
+    flex-basis: 100%;
+    order: 3;
+}

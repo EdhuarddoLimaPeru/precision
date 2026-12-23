@@ -77,12 +77,17 @@ export const reporte = {
     conclusiones: "",
     recomendaciones: "",
 
-    fotografias: {
-        iniciales: [],
-        finales: [],
-        bateriasInternas: [],
-        bateriasExternas: [],
-        transformador: [],
-        complementarias: []
-    }
+fotografias: {
+    iniciales: {
+        placa: null,
+        panoramica: null,
+        pantallaGeneral: null,
+        pantallaValores: null
+    },
+    finales: [],
+    bateriasInternas: [],
+    bateriasExternas: [],
+    transformador: [],
+    complementarias: []
+}
 };

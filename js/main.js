@@ -12,6 +12,11 @@ import {
 
 import { initializeNavigation } from "./navigation.js";
 import { reporte } from "./data.js";
+import {
+    validatePhoto,
+    createPhotoPreview,
+    revokePhotoPreview
+} from "./photos.js";
 // Crear campo de texto, fecha o número
 function crearCampo(id, etiqueta, tipo = "text", valor = "") {
     const grupo = document.createElement("div");
@@ -184,6 +189,46 @@ function crearSeccionInformacionGeneral() {
         tecnico.grupo
     );
 
+    // Validar estado de Información general
+const camposObligatorios = [
+    empresa.input,
+    cliente.input,
+    local.input,
+    fecha.input,
+    tagEquipo.selector,
+    carga.input,
+    modelo.input,
+    serie.input,
+    instalacion.selector,
+    tecnico.input
+];
+
+seccion.actualizarEstado = function () {
+    const completa = camposObligatorios.every(
+        campo => campo.value.trim() !== ""
+    );
+
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute(
+        "aria-label",
+        indicador.title
+    );
+};
+
+camposObligatorios.forEach(campo => {
+    campo.addEventListener("input", seccion.actualizarEstado);
+    campo.addEventListener("change", seccion.actualizarEstado);
+});
     seccion.append(encabezado, contenido);
 
     return seccion;
@@ -243,9 +288,35 @@ function crearSeccionInspeccionUPS() {
         contenido.appendChild(campo.grupo);
     });
 
-    seccion.append(encabezado, contenido);
+   // Validar estado de Inspección UPS
+const camposObligatorios = contenido.querySelectorAll("select");
 
-    return seccion;
+seccion.actualizarEstado = function () {
+    const completa = Array.from(camposObligatorios).every(
+        campo => campo.value !== ""
+    );
+
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+camposObligatorios.forEach(campo => {
+    campo.addEventListener("change", seccion.actualizarEstado);
+});
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
 function crearSeccionMedicionesIniciales() {
@@ -635,6 +706,93 @@ function crearSeccionRecomendaciones() {
     return seccion;
 }
 
+function crearSeccionFotografias() {
+    const seccion = document.createElement("section");
+    seccion.className = "report-section";
+    seccion.id = "registro-fotografico";
+
+    const encabezado = document.createElement("div");
+    encabezado.className = "report-section-header";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = "Registro fotográfico";
+
+    const descripcion = document.createElement("p");
+    descripcion.textContent =
+        "Adjunte las fotografías correspondientes al mantenimiento.";
+
+    encabezado.append(titulo, descripcion);
+
+    const contenido = document.createElement("div");
+    const grupoUPSInicial = document.createElement("div");
+grupoUPSInicial.className = "photo-group";
+
+const tituloUPSInicial = document.createElement("h3");
+tituloUPSInicial.textContent = "UPS inicial";
+
+grupoUPSInicial.appendChild(tituloUPSInicial);
+
+const fotosIniciales = [
+    { clave: "placa", nombre: "Placa del UPS" },
+    { clave: "panoramica", nombre: "Panorámica del UPS" },
+    { clave: "pantallaGeneral", nombre: "Pantalla general del UPS" },
+    { clave: "pantallaValores", nombre: "Pantalla de valores del UPS" }
+];
+
+fotosIniciales.forEach(foto => {
+    const campo = crearCampo(
+        `foto-inicial-${foto.clave}`,
+        foto.nombre,
+        "file"
+    );
+
+    campo.input.accept = "image/*";
+    campo.input.addEventListener("change", () => {
+        const archivo = campo.input.files[0];
+
+        if (!archivo || !validatePhoto(archivo)) {
+            campo.input.value = "";
+            return;
+        }
+
+        reporte.fotografias.iniciales[foto.clave] = archivo;
+    });
+
+    grupoUPSInicial.appendChild(campo.grupo);
+});
+
+contenido.appendChild(grupoUPSInicial);
+grupoUPSInicial.querySelectorAll('input[type="file"]').forEach(input => {
+    const vistaPrevia = document.createElement("img");
+
+    vistaPrevia.style.maxWidth = "180px";
+    vistaPrevia.style.display = "none";
+    vistaPrevia.style.marginTop = "10px";
+    vistaPrevia.style.borderRadius = "8px";
+
+    input.parentElement.appendChild(vistaPrevia);
+
+    input.addEventListener("change", () => {
+        const archivo = input.files[0];
+
+        if (!archivo || !validatePhoto(archivo)) {
+            vistaPrevia.style.display = "none";
+            return;
+        }
+
+        const url = createPhotoPreview(archivo);
+
+        vistaPrevia.src = url;
+        vistaPrevia.style.display = "block";
+    });
+});
+    contenido.className = "report-section-content";
+
+    seccion.append(encabezado, contenido);
+
+    return seccion;
+}
+
 // Inicializar aplicación
 function inicializarAplicacion() {
     console.log("PRECISION: Iniciando aplicación...");
@@ -666,6 +824,63 @@ formulario.appendChild(crearSeccionMedicionesBaterias());
 formulario.appendChild(crearSeccionTransformador());
 formulario.appendChild(crearSeccionConclusiones());
 formulario.appendChild(crearSeccionRecomendaciones());
+formulario.appendChild(crearSeccionFotografias());
+
+// Configurar secciones como acordeones
+const secciones = formulario.querySelectorAll(".report-section");
+
+secciones.forEach(seccion => {
+    const encabezado = seccion.querySelector(
+        ".report-section-header"
+    );
+
+    const contenido = seccion.querySelector(
+        ".report-section-content"
+    );
+
+    if (!encabezado || !contenido) return;
+
+    // Indicador de estado de la sección
+const indicador = document.createElement("span");
+
+indicador.className = "section-status pendiente";
+indicador.textContent = "●";
+indicador.title = "Sección pendiente";
+indicador.setAttribute("aria-label", "Sección pendiente");
+
+encabezado.appendChild(indicador);
+// Actualizar estado inicial de la sección
+if (typeof seccion.actualizarEstado === "function") {
+    seccion.actualizarEstado();
+}
+
+    contenido.hidden = true;
+
+    encabezado.style.cursor = "pointer";
+    encabezado.setAttribute("role", "button");
+    encabezado.setAttribute("tabindex", "0");
+    encabezado.setAttribute("aria-expanded", "false");
+
+    function alternarSeccion() {
+        const estaAbierta = !contenido.hidden;
+
+        contenido.hidden = estaAbierta;
+
+        encabezado.setAttribute(
+            "aria-expanded",
+            String(!estaAbierta)
+        );
+    }
+
+    encabezado.addEventListener("click", alternarSeccion);
+
+    encabezado.addEventListener("keydown", evento => {
+        if (evento.key === "Enter" || evento.key === " ") {
+            evento.preventDefault();
+            alternarSeccion();
+        }
+    });
+});
 
 function crearSeccionMedicionesBaterias() {
     const seccion = document.createElement("section");
