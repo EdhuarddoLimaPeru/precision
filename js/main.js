@@ -17,6 +17,7 @@ import {
     createPhotoPreview,
     revokePhotoPreview
 } from "./photos.js";
+import { exportPDF } from "./export/pdf.js";
 // Crear campo de texto, fecha o número
 function crearCampo(id, etiqueta, tipo = "text", valor = "") {
     const grupo = document.createElement("div");
@@ -1433,7 +1434,18 @@ formulario.appendChild(crearSeccionTransformador());
 formulario.appendChild(crearSeccionConclusiones());
 formulario.appendChild(crearSeccionRecomendaciones());
 formulario.appendChild(crearSeccionFotografias());
+// Botón para generar el reporte
+const botonGenerar = document.createElement("button");
 
+botonGenerar.type = "button";
+botonGenerar.textContent = "Generar reporte";
+botonGenerar.className = "btn-generate-report";
+botonGenerar.disabled = true;
+
+formulario.appendChild(botonGenerar);
+botonGenerar.addEventListener("click", () => {
+    exportPDF(reporte);
+});
 // Configurar secciones como acordeones
 const secciones = formulario.querySelectorAll(".report-section");
 
@@ -1441,6 +1453,26 @@ secciones.forEach(seccion => {
     const encabezado = seccion.querySelector(
         ".report-section-header"
     );
+// Validar todas las secciones para habilitar el botón
+function actualizarEstadoBoton() {
+    const indicadores = formulario.querySelectorAll(
+        ".report-section .section-status"
+    );
+
+    const todasCompletas =
+        indicadores.length === 10 &&
+        [...indicadores].every(indicador =>
+            indicador.classList.contains("completa")
+        );
+
+    botonGenerar.disabled = !todasCompletas;
+}
+
+formulario.addEventListener("input", actualizarEstadoBoton);
+formulario.addEventListener("change", actualizarEstadoBoton);
+
+actualizarEstadoBoton();
+
 
     const contenido = seccion.querySelector(
         ".report-section-content"

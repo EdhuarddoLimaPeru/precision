@@ -112,3 +112,29 @@ html {
     scroll-behavior: smooth;
     scroll-padding-top: 75px;
 }
+
+/* Botón generar reporte */
+.btn-generate-report {
+    width: 100%;
+    min-height: 52px;
+    margin: 24px 0;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-generate-report:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.btn-generate-report:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
