@@ -409,6 +409,13 @@ function crearSeccionBancosBaterias() {
             }
 
             vincularCampo(campo.input, objeto, propiedad);
+            if (propiedad === "cantidad") {
+            campo.input.addEventListener("input", () => {
+            document.dispatchEvent(
+            new Event("bancosBateriasActualizados")
+                        );
+                    });
+            }
 
             entradas.push(campo.input);
             grupo.appendChild(campo.grupo);
@@ -454,7 +461,11 @@ function crearSeccionBancosBaterias() {
         externo.entradas.forEach(campo => {
             campo.disabled = !mostrarExterno;
         });
-    }
+
+        document.dispatchEvent(
+        new Event("bancosBateriasActualizados")
+            );
+        }
 
     selectorBanco.selector.addEventListener(
         "change",
@@ -495,6 +506,123 @@ function inicializarAplicacion() {
 formulario.appendChild(crearSeccionMedicionesIniciales());
 formulario.appendChild(crearSeccionMedicionesFinales());
 formulario.appendChild(crearSeccionBancosBaterias());
+formulario.appendChild(crearSeccionMedicionesBaterias());
+
+function crearSeccionMedicionesBaterias() {
+    const seccion = document.createElement("section");
+    seccion.className = "report-section";
+    seccion.id = "mediciones-baterias";
+
+    const encabezado = document.createElement("div");
+    encabezado.className = "report-section-header";
+
+    const titulo = document.createElement("h2");
+    titulo.textContent = "6. Mediciones de voltaje de baterías";
+
+    const descripcion = document.createElement("p");
+    descripcion.textContent =
+        "Registre el voltaje individual de cada batería.";
+
+    encabezado.append(titulo, descripcion);
+
+    const contenido = document.createElement("div");
+    contenido.className = "report-section-content";
+
+    function generarMediciones() {
+        const medicionesAnteriores = reporte.medicionesBaterias;
+
+        const valoresAnteriores = new Map(
+            medicionesAnteriores.map(medicion => [
+                `${medicion.banco}-${medicion.numero}`,
+                medicion.voltaje
+            ])
+        );
+
+        contenido.innerHTML = "";
+
+        const bancos = reporte.bancosBaterias;
+        const mediciones = [];
+
+        const seleccion = bancos.tipoBanco;
+
+        const grupos = [];
+
+        if (
+            seleccion === "Solo banco interno" ||
+            seleccion === "Ambos"
+        ) {
+            grupos.push({
+                nombre: "Banco interno",
+                clave: "interno",
+                cantidad: Number(bancos.bancoInterno.cantidad) || 0
+            });
+        }
+
+        if (
+            seleccion === "Solo banco externo" ||
+            seleccion === "Ambos"
+        ) {
+            grupos.push({
+                nombre: "Banco externo",
+                clave: "externo",
+                cantidad: Number(bancos.bancoExterno.cantidad) || 0
+            });
+        }
+
+        grupos.forEach(grupo => {
+            const subtitulo = document.createElement("h3");
+            subtitulo.textContent = grupo.nombre;
+            contenido.appendChild(subtitulo);
+
+            for (let i = 1; i <= grupo.cantidad; i++) {
+                const clave = `${grupo.clave}-${i}`;
+
+                const medicion = {
+                    banco: grupo.clave,
+                    numero: i,
+                    voltaje: valoresAnteriores.get(clave) ?? ""
+                };
+
+                mediciones.push(medicion);
+
+                const campo = crearCampo(
+                    `voltaje-${clave}`,
+                    `Batería ${i} - Voltaje (V)`,
+                    "number"
+                );
+
+                campo.input.step = "any";
+                campo.input.value = medicion.voltaje;
+
+                campo.input.addEventListener("input", () => {
+                    medicion.voltaje = campo.input.value;
+                });
+
+                contenido.appendChild(campo.grupo);
+            }
+        });
+
+        reporte.medicionesBaterias = mediciones;
+
+        if (grupos.length === 0) {
+            const mensaje = document.createElement("p");
+            mensaje.textContent =
+                "Seleccione los bancos de baterías en la sección 5.";
+            contenido.appendChild(mensaje);
+        }
+    }
+
+    document.addEventListener(
+        "bancosBateriasActualizados",
+        generarMediciones
+    );
+
+    generarMediciones();
+
+    seccion.append(encabezado, contenido);
+
+    return seccion;
+}
 
     console.log("PRECISION: Aplicación lista.");
     window.reporte = reporte;

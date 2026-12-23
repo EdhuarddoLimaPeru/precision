@@ -7,14 +7,13 @@
 
     <meta
         name="description"
-        content="PRECISION - UPS Maintenance Reporting System"
+        content="PRECISION - Sistema de reportes de mantenimiento UPS"
     >
 
     <meta name="theme-color" content="#0f172a">
 
-    <title>PRECISION | UPS Maintenance Reports</title>
+    <title>PRECISION | Reportes de mantenimiento UPS</title>
 
-    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/main.css">
 </head>
 
@@ -22,53 +21,77 @@
 
     <div class="app" id="app">
 
-        <!-- Application header -->
+        <!-- Encabezado -->
         <header class="app-header" id="app-header">
             <div class="app-brand">
                 <h1>PRECISION</h1>
-                <p>UPS Maintenance Reporting System</p>
+                <p>Sistema de reportes de mantenimiento UPS</p>
             </div>
         </header>
 
-        <!-- Main content -->
+        <!-- Navegación del reporte -->
+        <nav
+            class="report-navigation"
+            id="report-navigation"
+            aria-label="Navegación del reporte"
+        >
+            <div class="report-navigation-inner">
+                <a href="#welcome-section">Inicio</a>
+                <a href="#informacion-general">Información</a>
+                <a href="#inspeccion-ups">Inspección</a>
+                <a href="#mediciones-iniciales">Mediciones iniciales</a>
+                <a href="#mediciones-finales">Mediciones finales</a>
+                <a href="#bancos-baterias">Baterías</a>
+            </div>
+        </nav>
+
+        <!-- Contenido principal -->
         <main class="app-main" id="main-content">
 
-            <!-- Welcome section -->
+            <!-- Bienvenida -->
             <section
                 class="welcome-section"
                 id="welcome-section"
                 aria-labelledby="welcome-title"
             >
                 <h2 id="welcome-title">
-                    Maintenance Report
+                    Reporte de mantenimiento
                 </h2>
 
                 <p>
-                    Complete the UPS maintenance inspection report.
+                    Complete el reporte de inspección y mantenimiento del UPS.
                 </p>
             </section>
 
-            <!-- Report form -->
+            <!-- Formulario -->
             <form
                 id="maintenance-report-form"
                 class="report-form"
                 novalidate
             >
-
-                <!-- Report sections will be added here -->
-
+                <!-- Las secciones se insertan mediante JavaScript -->
             </form>
 
         </main>
 
-        <!-- Application footer -->
+        <!-- Pie de página -->
         <footer class="app-footer">
             <p>PRECISION &copy; 2026</p>
         </footer>
 
     </div>
 
-    <!-- JavaScript entry point -->
+    <!-- Botón flotante para volver al inicio -->
+    <button
+        type="button"
+        id="btn-inicio"
+        class="btn-inicio"
+        aria-label="Volver al inicio"
+    >
+        ↑ Inicio
+    </button>
+
+    <!-- JavaScript -->
     <script type="module" src="js/main.js"></script>
 
 </body>
