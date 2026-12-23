@@ -43,15 +43,23 @@ export const reporte = {
         corrienteSalida: ""
     },
 
-    bancosBaterias: {
-        tipoBanco: "",
-        cantidadInternas: 0,
-        cantidadExternas: 0,
+   bancosBaterias: {
+    tipoBanco: "",
+    bancoInterno: {
+        cantidad: "",
         anioFabricacion: "",
         capacidad: "",
         temperatura: "",
         estadoFisico: ""
     },
+    bancoExterno: {
+        cantidad: "",
+        anioFabricacion: "",
+        capacidad: "",
+        temperatura: "",
+        estadoFisico: ""
+    }
+},
 
     medicionesBaterias: [],
 
