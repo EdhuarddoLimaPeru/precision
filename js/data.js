@@ -84,10 +84,25 @@ fotografias: {
         pantallaGeneral: null,
         pantallaValores: null
     },
-    finales: [],
-    bateriasInternas: [],
-    bateriasExternas: [],
-    transformador: [],
+    finales: {
+    panoramica: null,
+    pantallaGeneral: null,
+    pantallaValores: null
+},
+    bateriasInternas: {
+    fabricacion: null,
+    placa: null,
+    panoramica: null
+},
+    bateriasExternas: {
+    fabricacion: null,
+    placa: null,
+    panoramica: null
+},
+    transformador: {
+    placa: null,
+    panoramica: null
+},
     complementarias: []
 }
 };

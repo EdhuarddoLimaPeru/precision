@@ -724,6 +724,10 @@ function actualizarTransformador() {
     campos.hidden = !existe;
 
     seccion.actualizarEstado();
+
+    document.dispatchEvent(
+        new Event("transformadorActualizado")
+    );
 }
 
 seccion.actualizarEstado = function () {
@@ -957,6 +961,280 @@ fotosIniciales.forEach(foto => {
 });
 
 contenido.appendChild(grupoUPSInicial);
+// Fotografías del UPS final
+const grupoUPSFinal = document.createElement("div");
+grupoUPSFinal.className = "photo-group";
+
+const tituloUPSFinal = document.createElement("h3");
+tituloUPSFinal.textContent = "UPS final";
+
+grupoUPSFinal.appendChild(tituloUPSFinal);
+
+const fotosFinales = [
+    { clave: "panoramica", nombre: "Panorámica del UPS" },
+    { clave: "pantallaGeneral", nombre: "Pantalla general del UPS" },
+    { clave: "pantallaValores", nombre: "Pantalla de valores del UPS" }
+];
+
+fotosFinales.forEach(foto => {
+    const campo = crearCampo(
+        `foto-final-${foto.clave}`,
+        foto.nombre,
+        "file"
+    );
+
+    campo.input.accept = "image/*";
+
+    campo.input.addEventListener("change", () => {
+        const archivo = campo.input.files[0];
+
+        if (!archivo || !validatePhoto(archivo)) {
+            campo.input.value = "";
+            return;
+        }
+
+        reporte.fotografias.finales[
+            foto.clave
+        ] = archivo;
+    });
+
+    grupoUPSFinal.appendChild(campo.grupo);
+});
+
+contenido.appendChild(grupoUPSFinal);
+// Fotografías de baterías internas
+const grupoBateriasInternas = document.createElement("div");
+grupoBateriasInternas.className = "photo-group";
+
+const tituloBateriasInternas = document.createElement("h3");
+tituloBateriasInternas.textContent = "Baterías internas";
+
+grupoBateriasInternas.appendChild(tituloBateriasInternas);
+
+const fotosInternas = [
+    { clave: "fabricacion", nombre: "Año de fabricación" },
+    { clave: "placa", nombre: "Placa de datos" },
+    { clave: "panoramica", nombre: "Panorámica del banco" }
+];
+
+fotosInternas.forEach(foto => {
+    const campo = crearCampo(
+        `foto-bateria-interna-${foto.clave}`,
+        foto.nombre,
+        "file"
+    );
+
+    campo.input.accept = "image/*";
+
+    campo.input.addEventListener("change", () => {
+        const archivo = campo.input.files[0];
+
+        if (!archivo || !validatePhoto(archivo)) {
+            campo.input.value = "";
+            return;
+        }
+
+        reporte.fotografias.bateriasInternas[
+            foto.clave
+        ] = archivo;
+    });
+
+    grupoBateriasInternas.appendChild(campo.grupo);
+});
+
+contenido.appendChild(grupoBateriasInternas);
+// Fotografías de baterías externas
+const grupoBateriasExternas = document.createElement("div");
+grupoBateriasExternas.className = "photo-group";
+
+const tituloBateriasExternas = document.createElement("h3");
+tituloBateriasExternas.textContent = "Baterías externas";
+
+grupoBateriasExternas.appendChild(tituloBateriasExternas);
+
+const fotosExternas = [
+    { clave: "fabricacion", nombre: "Año de fabricación" },
+    { clave: "placa", nombre: "Placa de datos" },
+    { clave: "panoramica", nombre: "Panorámica del banco" }
+];
+
+fotosExternas.forEach(foto => {
+    const campo = crearCampo(
+        `foto-bateria-externa-${foto.clave}`,
+        foto.nombre,
+        "file"
+    );
+
+    campo.input.accept = "image/*";
+
+    campo.input.addEventListener("change", () => {
+        const archivo = campo.input.files[0];
+
+        if (!archivo || !validatePhoto(archivo)) {
+            campo.input.value = "";
+            return;
+        }
+
+        reporte.fotografias.bateriasExternas[foto.clave] = archivo;
+    });
+
+    grupoBateriasExternas.appendChild(campo.grupo);
+});
+
+contenido.appendChild(grupoBateriasExternas);
+// Mostrar fotografías según los bancos seleccionados
+function actualizarFotosBaterias() {
+    const seleccion = reporte.bancosBaterias.tipoBanco;
+
+    grupoBateriasInternas.hidden = !(
+        seleccion === "Solo banco interno" ||
+        seleccion === "Ambos"
+    );
+
+    grupoBateriasExternas.hidden = !(
+        seleccion === "Solo banco externo" ||
+        seleccion === "Ambos"
+    );
+}
+
+document.addEventListener(
+    "bancosBateriasActualizados",
+    actualizarFotosBaterias
+);
+
+actualizarFotosBaterias();
+// Fotografías del transformador
+const grupoTransformador = document.createElement("div");
+grupoTransformador.className = "photo-group";
+
+const tituloTransformador = document.createElement("h3");
+tituloTransformador.textContent = "Transformador";
+
+grupoTransformador.appendChild(tituloTransformador);
+
+const fotosTransformador = [
+    { clave: "placa", nombre: "Placa de datos" },
+    { clave: "panoramica", nombre: "Panorámica del transformador" }
+];
+
+fotosTransformador.forEach(foto => {
+    const campo = crearCampo(
+        `foto-transformador-${foto.clave}`,
+        foto.nombre,
+        "file"
+    );
+
+    campo.input.accept = "image/*";
+
+    campo.input.addEventListener("change", () => {
+        const archivo = campo.input.files[0];
+
+        if (!archivo || !validatePhoto(archivo)) {
+            campo.input.value = "";
+            return;
+        }
+
+        reporte.fotografias.transformador[foto.clave] = archivo;
+    });
+
+    grupoTransformador.appendChild(campo.grupo);
+});
+
+contenido.appendChild(grupoTransformador);
+// Mostrar fotos según existencia del transformador
+function actualizarFotosTransformador() {
+    grupoTransformador.hidden =
+        reporte.transformador.existe !== true;
+}
+
+document.addEventListener(
+    "transformadorActualizado",
+    actualizarFotosTransformador
+);
+
+actualizarFotosTransformador();
+// Fotografías complementarias
+const grupoComplementarias = document.createElement("div");
+grupoComplementarias.className = "photo-group";
+
+const tituloComplementarias = document.createElement("h3");
+tituloComplementarias.textContent = "Fotografías complementarias";
+
+const listaComplementarias = document.createElement("div");
+
+const botonAgregarFoto = document.createElement("button");
+botonAgregarFoto.type = "button";
+botonAgregarFoto.textContent = "Agregar fotografía";
+
+grupoComplementarias.append(
+    tituloComplementarias,
+    listaComplementarias,
+    botonAgregarFoto
+);
+
+function agregarFotoComplementaria() {
+    if (reporte.fotografias.complementarias.length >= 10) return;
+
+    const foto = {
+        archivo: null,
+        comentario: ""
+    };
+
+    reporte.fotografias.complementarias.push(foto);
+
+    const grupo = document.createElement("div");
+    grupo.className = "form-group";
+
+    const campoArchivo = crearCampo(
+        `foto-complementaria-${reporte.fotografias.complementarias.length}`,
+        "Fotografía",
+        "file"
+    );
+
+    campoArchivo.input.accept = "image/*";
+
+    campoArchivo.input.addEventListener("change", () => {
+        const archivo = campoArchivo.input.files[0];
+
+        if (!archivo || !validatePhoto(archivo)) {
+            campoArchivo.input.value = "";
+            return;
+        }
+
+        foto.archivo = archivo;
+    });
+
+    const etiqueta = document.createElement("label");
+    etiqueta.textContent = "Comentario";
+
+    const comentario = document.createElement("textarea");
+    comentario.maxLength = 500;
+    comentario.placeholder = "Describa la fotografía...";
+
+    comentario.addEventListener("input", () => {
+        foto.comentario = comentario.value;
+    });
+
+    grupo.append(
+        campoArchivo.grupo,
+        etiqueta,
+        comentario
+    );
+
+    listaComplementarias.appendChild(grupo);
+
+    botonAgregarFoto.disabled =
+        reporte.fotografias.complementarias.length >= 10;
+}
+
+botonAgregarFoto.addEventListener(
+    "click",
+    agregarFotoComplementaria
+);
+
+agregarFotoComplementaria();
+
+contenido.appendChild(grupoComplementarias);
 grupoUPSInicial.querySelectorAll('input[type="file"]').forEach(input => {
     const vistaPrevia = document.createElement("img");
 
