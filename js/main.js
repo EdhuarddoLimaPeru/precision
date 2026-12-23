@@ -361,9 +361,36 @@ function crearSeccionMedicionesIniciales() {
         contenido.appendChild(campo.grupo);
     });
 
-    seccion.append(encabezado, contenido);
+// Validar estado de Mediciones iniciales
+const camposObligatorios = contenido.querySelectorAll('input[type="number"]');
 
-    return seccion;
+seccion.actualizarEstado = function () {
+    const completa = Array.from(camposObligatorios).every(
+        campo => campo.value.trim() !== ""
+    );
+
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+camposObligatorios.forEach(campo => {
+    campo.addEventListener("input", seccion.actualizarEstado);
+    campo.addEventListener("change", seccion.actualizarEstado);
+});
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
 
@@ -409,9 +436,36 @@ function crearSeccionMedicionesFinales() {
         contenido.appendChild(campo.grupo);
     });
 
-    seccion.append(encabezado, contenido);
+// Validar estado de Mediciones finales
+const camposObligatorios = contenido.querySelectorAll('input[type="number"]');
 
-    return seccion;
+seccion.actualizarEstado = function () {
+    const completa = Array.from(camposObligatorios).every(
+        campo => campo.value.trim() !== ""
+    );
+
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+camposObligatorios.forEach(campo => {
+    campo.addEventListener("input", seccion.actualizarEstado);
+    campo.addEventListener("change", seccion.actualizarEstado);
+});
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
 function crearSeccionBancosBaterias() {
@@ -545,9 +599,67 @@ function crearSeccionBancosBaterias() {
 
     actualizarBancos();
 
-    seccion.append(encabezado, contenido);
+// Validar estado de bancos de baterías
+seccion.actualizarEstado = function () {
+    const seleccion = selectorBanco.selector.value;
 
-    return seccion;
+    let completa = false;
+
+    if (seleccion === "No requiere inspección") {
+        completa = true;
+    } else if (
+        seleccion === "Solo banco interno" ||
+        seleccion === "Solo banco externo" ||
+        seleccion === "Ambos"
+    ) {
+        const bancosSeleccionados = [];
+
+        if (
+            seleccion === "Solo banco interno" ||
+            seleccion === "Ambos"
+        ) {
+            bancosSeleccionados.push(interno.entradas);
+        }
+
+        if (
+            seleccion === "Solo banco externo" ||
+            seleccion === "Ambos"
+        ) {
+            bancosSeleccionados.push(externo.entradas);
+        }
+
+        completa = bancosSeleccionados.every(entradas =>
+            entradas.every(campo => campo.value.trim() !== "")
+        );
+    }
+
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+selectorBanco.selector.addEventListener(
+    "change",
+    seccion.actualizarEstado
+);
+
+[...interno.entradas, ...externo.entradas].forEach(campo => {
+    campo.addEventListener("input", seccion.actualizarEstado);
+    campo.addEventListener("change", seccion.actualizarEstado);
+});
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
 function crearSeccionTransformador() {
@@ -600,18 +712,61 @@ function crearSeccionTransformador() {
 
     contenido.appendChild(campos);
 
-    selector.selector.addEventListener("change", () => {
+// Actualizar visibilidad y estado del transformador
+function actualizarTransformador() {
     const existe = selector.selector.value === "Sí";
 
-    reporte.transformador.existe = existe;
+    reporte.transformador.existe =
+        selector.selector.value === ""
+            ? null
+            : existe;
+
     campos.hidden = !existe;
-    });
 
-    campos.hidden = true;
+    seccion.actualizarEstado();
+}
 
-    seccion.append(encabezado, contenido);
+seccion.actualizarEstado = function () {
+    const existe = selector.selector.value === "Sí";
+    const noExiste = selector.selector.value === "No";
 
-    return seccion;
+    const entradas = campos.querySelectorAll("input");
+
+    const completa = noExiste || (
+        existe &&
+        Array.from(entradas).every(
+            campo => campo.value.trim() !== ""
+        )
+    );
+
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+selector.selector.addEventListener(
+    "change",
+    actualizarTransformador
+);
+
+campos.querySelectorAll("input").forEach(campo => {
+    campo.addEventListener("input", seccion.actualizarEstado);
+});
+
+campos.hidden = true;
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
 function crearSeccionConclusiones() {
@@ -655,9 +810,29 @@ function crearSeccionConclusiones() {
     grupo.append(etiqueta, textarea);
     contenido.appendChild(grupo);
 
-    seccion.append(encabezado, contenido);
+  // Validar estado de Conclusiones
+seccion.actualizarEstado = function () {
+    const completa = textarea.value.trim() !== "";
 
-    return seccion;
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+textarea.addEventListener("input", seccion.actualizarEstado);
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
 function crearSeccionRecomendaciones() {
@@ -701,9 +876,29 @@ function crearSeccionRecomendaciones() {
     grupo.append(etiqueta, textarea);
     contenido.appendChild(grupo);
 
-    seccion.append(encabezado, contenido);
+ // Validar estado de Recomendaciones
+seccion.actualizarEstado = function () {
+    const completa = textarea.value.trim() !== "";
 
-    return seccion;
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+textarea.addEventListener("input", seccion.actualizarEstado);
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
 function crearSeccionFotografias() {
@@ -993,9 +1188,63 @@ function crearSeccionMedicionesBaterias() {
 
     generarMediciones();
 
-    seccion.append(encabezado, contenido);
+  // Validar estado de mediciones de baterías
+seccion.actualizarEstado = function () {
+    const seleccion = reporte.bancosBaterias.tipoBanco;
 
-    return seccion;
+    let completa = false;
+
+    if (seleccion === "No requiere inspección") {
+        completa = true;
+    } else if (
+        seleccion === "Solo banco interno" ||
+        seleccion === "Solo banco externo" ||
+        seleccion === "Ambos"
+    ) {
+        const mediciones = reporte.medicionesBaterias;
+
+        const cantidadEsperada =
+            (seleccion === "Solo banco interno" ||
+             seleccion === "Ambos"
+                ? Number(reporte.bancosBaterias.bancoInterno.cantidad) || 0
+                : 0) +
+            (seleccion === "Solo banco externo" ||
+             seleccion === "Ambos"
+                ? Number(reporte.bancosBaterias.bancoExterno.cantidad) || 0
+                : 0);
+
+        completa =
+            cantidadEsperada > 0 &&
+            mediciones.length === cantidadEsperada &&
+            mediciones.every(medicion =>
+                String(medicion.voltaje).trim() !== ""
+            );
+    }
+
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Sección completa"
+        : "Sección pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+contenido.addEventListener("input", seccion.actualizarEstado);
+
+document.addEventListener(
+    "bancosBateriasActualizados",
+    seccion.actualizarEstado
+);
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
     console.log("PRECISION: Aplicación lista.");
