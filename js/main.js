@@ -1001,6 +1001,8 @@ fotosFinales.forEach(foto => {
     grupoUPSFinal.appendChild(campo.grupo);
 });
 
+
+
 contenido.appendChild(grupoUPSFinal);
 // Fotografías de baterías internas
 const grupoBateriasInternas = document.createElement("div");
@@ -1222,6 +1224,28 @@ function agregarFotoComplementaria() {
     );
 
     listaComplementarias.appendChild(grupo);
+    const vistaPrevia = document.createElement("img");
+
+vistaPrevia.style.maxWidth = "180px";
+vistaPrevia.style.display = "none";
+vistaPrevia.style.marginTop = "10px";
+vistaPrevia.style.borderRadius = "8px";
+
+campoArchivo.grupo.appendChild(vistaPrevia);
+
+campoArchivo.input.addEventListener("change", () => {
+    const archivo = campoArchivo.input.files[0];
+
+    if (!archivo || !validatePhoto(archivo)) {
+        vistaPrevia.style.display = "none";
+        return;
+    }
+
+    const url = createPhotoPreview(archivo);
+
+    vistaPrevia.src = url;
+    vistaPrevia.style.display = "block";
+});
 
     botonAgregarFoto.disabled =
         reporte.fotografias.complementarias.length >= 10;
@@ -1259,11 +1283,122 @@ grupoUPSInicial.querySelectorAll('input[type="file"]').forEach(input => {
         vistaPrevia.style.display = "block";
     });
 });
+
+grupoUPSFinal.querySelectorAll('input[type="file"]').forEach(input => {
+    const vistaPrevia = document.createElement("img");
+
+    vistaPrevia.style.maxWidth = "180px";
+    vistaPrevia.style.display = "none";
+    vistaPrevia.style.marginTop = "10px";
+    vistaPrevia.style.borderRadius = "8px";
+
+    input.parentElement.appendChild(vistaPrevia);
+
+    input.addEventListener("change", () => {
+        const archivo = input.files[0];
+
+        if (!archivo || !validatePhoto(archivo)) {
+            vistaPrevia.style.display = "none";
+            return;
+        }
+
+        const url = createPhotoPreview(archivo);
+
+        vistaPrevia.src = url;
+        vistaPrevia.style.display = "block";
+    });
+});
     contenido.className = "report-section-content";
 
-    seccion.append(encabezado, contenido);
+// Validar estado del registro fotográfico
+seccion.actualizarEstado = function () {
+    const fotos = reporte.fotografias;
 
-    return seccion;
+    // UPS inicial: 4 fotografías obligatorias
+    const inicialCompleto = Object.values(fotos.iniciales)
+        .every(archivo => archivo instanceof File);
+
+    // UPS final: 3 fotografías obligatorias
+    const finalCompleto = Object.values(fotos.finales)
+        .every(archivo => archivo instanceof File);
+
+    // Bancos de baterías según selección
+    const seleccion = reporte.bancosBaterias.tipoBanco;
+
+    const seleccionValida = [
+        "Solo banco interno",
+        "Solo banco externo",
+        "Ambos",
+        "No requiere inspección"
+    ].includes(seleccion);
+
+    let bateriasCompleto = false;
+
+    if (seleccion === "No requiere inspección") {
+        bateriasCompleto = true;
+    } else if (seleccionValida) {
+        const internoCompleto =
+            seleccion === "Solo banco externo" ||
+            Object.values(fotos.bateriasInternas)
+                .every(archivo => archivo instanceof File);
+
+        const externoCompleto =
+            seleccion === "Solo banco interno" ||
+            Object.values(fotos.bateriasExternas)
+                .every(archivo => archivo instanceof File);
+
+        bateriasCompleto =
+            internoCompleto && externoCompleto;
+    }
+
+    // Transformador
+    let transformadorCompleto = false;
+
+    if (reporte.transformador.existe === false) {
+        transformadorCompleto = true;
+    } else if (reporte.transformador.existe === true) {
+        transformadorCompleto =
+            Object.values(fotos.transformador)
+                .every(archivo => archivo instanceof File);
+    }
+
+    // Fotografías complementarias
+    const complementariasCompleto =
+        fotos.complementarias.length >= 1 &&
+        fotos.complementarias.every(foto =>
+            foto.archivo instanceof File &&
+            foto.comentario.trim() !== ""
+        );
+
+    const completa =
+        inicialCompleto &&
+        finalCompleto &&
+        seleccionValida &&
+        bateriasCompleto &&
+        transformadorCompleto &&
+        complementariasCompleto;
+
+    const indicador = encabezado.querySelector(".section-status");
+
+    if (!indicador) return;
+
+    indicador.classList.toggle("completa", completa);
+    indicador.classList.toggle("pendiente", !completa);
+
+    indicador.title = completa
+        ? "Registro fotográfico completo"
+        : "Registro fotográfico pendiente";
+
+    indicador.setAttribute("aria-label", indicador.title);
+};
+
+// Actualizar validación al cargar archivos o comentarios
+contenido.addEventListener("change", seccion.actualizarEstado);
+contenido.addEventListener("input", seccion.actualizarEstado);
+
+seccion.append(encabezado, contenido);
+
+return seccion;
 }
 
 // Inicializar aplicación
